@@ -42,7 +42,7 @@ suspend fun PointerInputScope.detectDragGesturesInitial(
             // 指を離した
             if (!change.pressed) {
                 if (dragging) {
-                    change.consume() // 子のクリック誤発火を防ぐ
+                    change.consume()
                     onDragEnd()
                 }
                 return@awaitEachGesture
@@ -54,7 +54,7 @@ suspend fun PointerInputScope.detectDragGesturesInitial(
                 if (total.getDistance() > slop) {
                     dragging = true
                     onDragStart(down.position)
-                    change.consume() // ここで子のタップがキャンセルされる
+                    change.consume()
                     onDrag(change, total)
                 }
             } else {

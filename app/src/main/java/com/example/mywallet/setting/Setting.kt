@@ -50,7 +50,6 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -69,9 +68,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mywallet.MyWalletApplication
 import com.example.mywallet.data.Label
+import com.example.mywallet.data.Subscribe
 import com.example.mywallet.module.formatAmount
 import com.example.mywallet.module.formatDateString
-import com.example.mywallet.module.setPaymentDay
 
 enum class Screen {
     MAIN,
@@ -85,14 +84,6 @@ enum class Cycle(val code:String){
     DAY("日毎")
 }
 
-data class Subscribe(
-    var basePaymentDay: Long,
-    var nextPaymentDay: Long,
-    val name: String,
-    val amount: Long,
-    val cycle: Cycle,
-    val value: Long,
-)
 
 @Composable
 fun Setting(modifier: Modifier = Modifier) {
@@ -106,6 +97,7 @@ fun Setting(modifier: Modifier = Modifier) {
     )
 
     val labels by viewModel.labels.collectAsStateWithLifecycle()
+    val subscribes by viewModel.subscribes.collectAsStateWithLifecycle()
 
     BackHandler(
         enabled = (screen != Screen.MAIN)
@@ -129,7 +121,10 @@ fun Setting(modifier: Modifier = Modifier) {
         }
 
         Screen.SUBSCRIBE -> {
-            SubscribeSetting()
+            SubscribeSetting(
+                subscribes = subscribes,
+                addSubscribe = viewModel::addSubscribe,
+                deleteSubscribe = viewModel::deleteSubscribe)
         }
     }
 }
@@ -522,27 +517,11 @@ fun LabelCard(
 }
 
 @Composable
-fun SubscribeSetting(modifier: Modifier = Modifier) {
-    val subs = remember {
-        mutableStateListOf<Subscribe>(
-            Subscribe(
-                amount = 1000,
-                basePaymentDay = 1794672660000L,
-                nextPaymentDay = 1797264660000L,
-                name = "YouTube",
-                cycle = Cycle.MONTH,
-                value = 1
-            ),
-            Subscribe(
-                amount = 700,
-                basePaymentDay = 1794759060000L,
-                nextPaymentDay = 1795882260000L,
-                name = "YouTubeMusic",
-                cycle = Cycle.DAY,
-                value = 14
-            )
-        )
-    }
+fun SubscribeSetting(
+    modifier: Modifier = Modifier,
+    subscribes: List<Subscribe>,
+    addSubscribe: (Long, String, Long, Cycle, Long) -> Unit,
+    deleteSubscribe: (Subscribe) -> Unit) {
 
     var newSubscribe by remember { mutableStateOf(false) }
 
@@ -563,26 +542,19 @@ fun SubscribeSetting(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.size(50.dp))
 
             if (newSubscribe) {
-                NewSubscribe(addSubscribe = { name,amount,date,value,cycle ->
-                    subs.add(0,
-                        Subscribe(
-                            name = name,
-                            amount = amount,
-                            basePaymentDay = date,
-                            nextPaymentDay = setPaymentDay(millis = date, baseMillis = date, cycle = cycle, value = value),
-                            value = value,
-                            cycle = cycle))
+                NewSubscribe(addSubscribe = { baseDate,name,amount,cycle,value ->
+                    addSubscribe(baseDate,name,amount,cycle,value)
                     newSubscribe = false
                 })
                 Spacer(modifier = Modifier.padding(10.dp))
             }
 
             LazyColumn(modifier = modifier) {
-                items(items = subs) { sub ->
+                items(items = subscribes) { subscribe ->
                     SubscribeCard(
                         modifier = modifier.padding(vertical = 10.dp),
-                        sub = sub,
-                        deleteSubscribe = {subs.remove(sub)}
+                        subscribe = subscribe,
+                        deleteSubscribe = {deleteSubscribe(subscribe)}
                     )
                 }
             }
@@ -616,7 +588,7 @@ fun SubscribeSetting(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SubscribeCard(modifier: Modifier = Modifier, sub: Subscribe, deleteSubscribe: () -> Unit) {
+fun SubscribeCard(modifier: Modifier = Modifier, subscribe: Subscribe, deleteSubscribe: (Subscribe) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
 
     Card(
@@ -643,7 +615,7 @@ fun SubscribeCard(modifier: Modifier = Modifier, sub: Subscribe, deleteSubscribe
 
                 Text(
                     modifier = Modifier.padding(start = 10.dp),
-                    text = sub.name,
+                    text = subscribe.name,
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -679,7 +651,7 @@ fun SubscribeCard(modifier: Modifier = Modifier, sub: Subscribe, deleteSubscribe
                                 )
                             },
                             onClick = {
-                                deleteSubscribe()
+                                deleteSubscribe(subscribe)
                                 expanded = !expanded
                             }
                         )
@@ -697,7 +669,7 @@ fun SubscribeCard(modifier: Modifier = Modifier, sub: Subscribe, deleteSubscribe
             ) {
                 Text(
                     modifier = Modifier.padding(start = 10.dp),
-                    text = "金額： ${formatAmount(sub.amount)}",
+                    text = "金額： ${formatAmount(subscribe.amount)}",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -713,7 +685,7 @@ fun SubscribeCard(modifier: Modifier = Modifier, sub: Subscribe, deleteSubscribe
             ) {
                 Text(
                     modifier = Modifier.padding(start = 10.dp),
-                    text = "予定： ${formatDateString(sub.nextPaymentDay)}",
+                    text = "予定： ${formatDateString(subscribe.nextPaymentDay)}",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -729,7 +701,7 @@ fun SubscribeCard(modifier: Modifier = Modifier, sub: Subscribe, deleteSubscribe
             ) {
                 Text(
                     modifier = Modifier.padding(start = 10.dp),
-                    text = "更新： ${sub.value}${sub.cycle.code}",
+                    text = "更新： ${subscribe.value}${subscribe.cycle.code}",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -742,7 +714,7 @@ fun SubscribeCard(modifier: Modifier = Modifier, sub: Subscribe, deleteSubscribe
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NewSubscribe(modifier: Modifier = Modifier, addSubscribe: (String, Long, Long, Long, Cycle)->Unit) {
+fun NewSubscribe(modifier: Modifier = Modifier, addSubscribe: (Long, String, Long, Cycle, Long) -> Unit) {
 
     var subscribeName by remember { mutableStateOf("") }
     var subscribeAmount by remember { mutableStateOf("") }
@@ -1034,7 +1006,13 @@ fun NewSubscribe(modifier: Modifier = Modifier, addSubscribe: (String, Long, Lon
 
                 IconButton(
                     modifier = Modifier.size(50.dp),
-                    onClick = { addSubscribe(subscribeName, subscribeAmount.toLong(), subscribeDate, subscribeValue.toLong(), subscribeCycle) },
+                    onClick = { addSubscribe(
+                        subscribeDate,
+                        subscribeName,
+                        subscribeAmount.toLong(),
+                        subscribeCycle,
+                        subscribeValue.toLong())
+                              },
                     enabled = subscribeName != "" && subscribeAmount != "" && (subscribeValue.toLongOrNull() ?: -1L) > 0L && subscribeDate != 0L,
                     colors = IconButtonColors(
                         containerColor = Color(0xFF355487),
@@ -1057,5 +1035,4 @@ fun NewSubscribe(modifier: Modifier = Modifier, addSubscribe: (String, Long, Lon
 @Preview(backgroundColor = 0xFF171824, showBackground = true)
 @Composable
 fun TestSetting() {
-    SubscribeSetting()
 }

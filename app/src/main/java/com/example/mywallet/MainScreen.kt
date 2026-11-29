@@ -15,6 +15,7 @@ import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -22,8 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,6 +34,8 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mywallet.balance.Balance
 import com.example.mywallet.history.History
 import com.example.mywallet.setting.Setting
+import com.example.mywallet.setting.SettingViewModel
+import com.example.mywallet.setting.SettingViewModelFactory
 import com.example.mywallet.transaction.Transaction
 
 enum class Destination(
@@ -66,7 +71,6 @@ enum class Destination(
         icon = Icons.Default.Settings,
         contentDescription = "設定画面"
     )
-
 }
 
 @Composable
@@ -74,6 +78,17 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val startDestination = Destination.TRANSACTION
     var selectedDestination by remember { mutableIntStateOf(startDestination.ordinal) }
+
+    val application = LocalContext.current.applicationContext as MyWalletApplication
+    val dao = application.database.transactionDao()
+    val factory = MainViewModelFactory(dao)
+    val viewModel: MainViewModel = viewModel(
+        factory = factory
+    )
+
+    LaunchedEffect(Unit) {
+        viewModel.checkSubscribe()
+    }
 
     Scaffold(
         modifier = modifier,

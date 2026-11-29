@@ -6,7 +6,8 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [
         Transaction::class,
-        Label::class
+        Label::class,
+        Subscribe::class
     ],
     version = 1,
     exportSchema = false

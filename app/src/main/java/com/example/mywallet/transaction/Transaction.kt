@@ -89,7 +89,7 @@ fun TransactionContent(modifier: Modifier = Modifier, addTransaction: (Long) -> 
         onSwipeUp = {
             amount = -amount
             isDrag = false
-            addTransaction(amount.toLong())
+            addTransaction(amount)
             scope.launch {
                 animateOffset.snapTo(swipeOffset)
                 launch {
@@ -121,7 +121,7 @@ fun TransactionContent(modifier: Modifier = Modifier, addTransaction: (Long) -> 
         },
         onSwipeDown = {
             isDrag = false
-            addTransaction(amount.toLong())
+            addTransaction(amount)
             scope.launch {
                 animateOffset.snapTo(swipeOffset)
                 launch {

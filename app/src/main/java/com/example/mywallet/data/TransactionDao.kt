@@ -107,8 +107,17 @@ interface TransactionDao {
 """)
     fun getLabelTotal(): Flow<List<LabelTotal>>
 
-    @Query("SELECT * FROM Label")
+    @Query("SELECT * FROM `Label`")
     fun getAllLabels(): Flow<List<Label>>
+
+    @Query("SELECT * FROM `Subscribe`")
+    fun getSubscribes(): Flow<List<Subscribe>>
+
+    @Query("SELECT * FROM `Subscribe`")
+    fun getCheckSubscribes(): List<Subscribe>
+
+    @Query("SELECT id FROM `Label` WHERE labelName = 'サブスク' ")
+    fun getSubscribeLabelId(): Long
 
     @Query("""
         UPDATE `Transaction`
@@ -162,11 +171,7 @@ interface TransactionDao {
     @Query("""
         UPDATE `Subscribe`
         SET nextPaymentDay = :nextDay
+        WHERE id = :id
     """)
-    suspend fun setNextPaymentDay(nextDay: Long)
-
-    @Query("""
-        SELECT * FROM `Subscribe`
-    """)
-    suspend fun getSubscribes(): Flow<List<Subscribe>>
+    suspend fun setNextPaymentDay(id: Long, nextDay: Long)
 }

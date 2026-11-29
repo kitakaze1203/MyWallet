@@ -4,7 +4,9 @@ package com.example.mywallet.setting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mywallet.data.Label
+import com.example.mywallet.data.Subscribe
 import com.example.mywallet.data.TransactionDao
+import com.example.mywallet.module.setPaymentDay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -15,6 +17,13 @@ class SettingViewModel(
 ) : ViewModel() {
 
     val labels: StateFlow<List<Label>> = dao.getAllLabels()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    val subscribes: StateFlow<List<Subscribe>> = dao.getSubscribes()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -71,6 +80,40 @@ class SettingViewModel(
         viewModelScope.launch {
             if(target == 0) dao.clearGrossDefault(labelName)
             else dao.clearExpenseDefault(labelName)
+        }
+    }
+
+    fun addSubscribe(baseDate: Long, name: String, amount:Long, cycle: Cycle, value:Long){
+        viewModelScope.launch {
+            dao.insertSubscribe(Subscribe(
+                basePaymentDay = baseDate,
+                nextPaymentDay = setPaymentDay(
+                    millis = baseDate,
+                    baseMillis = baseDate,
+                    cycle = cycle,
+                    value = value),
+                name = name,
+                amount = amount,
+                cycle = cycle,
+                value = value))
+        }
+    }
+
+    fun deleteSubscribe(subscribe: Subscribe){
+        viewModelScope.launch {
+            dao.deleteSubscribe(subscribe)
+        }
+    }
+
+    fun setNextPaymentDay(subscribe: Subscribe){
+        viewModelScope.launch {
+            dao.setNextPaymentDay(
+                id = subscribe.id,
+                nextDay = setPaymentDay(
+                    millis = subscribe.nextPaymentDay,
+                    baseMillis = subscribe.basePaymentDay,
+                    cycle = subscribe.cycle,
+                    value = subscribe.value))
         }
     }
 
