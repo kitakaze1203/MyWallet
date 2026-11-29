@@ -28,6 +28,13 @@ class MainViewModel(
                             labelId = subscribeLabelId
                         )
                     )
+
+                    it.nextPaymentDay = setPaymentDay(
+                        millis = it.nextPaymentDay,
+                        baseMillis = it.basePaymentDay,
+                        cycle = it.cycle,
+                        value = it.value)
+
                     setNextPaymentDay(it)
                 }
             }

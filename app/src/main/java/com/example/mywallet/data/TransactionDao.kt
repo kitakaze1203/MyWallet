@@ -114,10 +114,10 @@ interface TransactionDao {
     fun getSubscribes(): Flow<List<Subscribe>>
 
     @Query("SELECT * FROM `Subscribe`")
-    fun getCheckSubscribes(): List<Subscribe>
+    suspend fun getCheckSubscribes(): List<Subscribe>
 
     @Query("SELECT id FROM `Label` WHERE labelName = 'サブスク' ")
-    fun getSubscribeLabelId(): Long
+    suspend fun getSubscribeLabelId(): Long
 
     @Query("""
         UPDATE `Transaction`
