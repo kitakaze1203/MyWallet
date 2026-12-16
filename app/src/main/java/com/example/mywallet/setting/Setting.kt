@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mywallet.MyWalletApplication
+import com.example.mywallet.data.Cycle
 import com.example.mywallet.data.Label
 import com.example.mywallet.data.Subscribe
 import com.example.mywallet.module.formatAmount
@@ -76,12 +77,6 @@ enum class Screen {
     MAIN,
     LABEL,
     SUBSCRIBE
-}
-
-enum class Cycle(val code:String){
-    YEAR("年毎"),
-    MONTH("ヶ月毎"),
-    DAY("日毎")
 }
 
 
@@ -646,7 +641,7 @@ fun SubscribeCard(modifier: Modifier = Modifier, subscribe: Subscribe, deleteSub
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    text = "ラベルを削除",
+                                    text = "サブスクを削除",
                                     color = Color(0xFFDFF2FF)
                                 )
                             },

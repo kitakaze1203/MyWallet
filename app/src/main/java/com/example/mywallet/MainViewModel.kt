@@ -19,12 +19,13 @@ class MainViewModel(
         viewModelScope.launch {
             val subscribeLabelId = dao.getSubscribeLabelId()
             val subscribes = dao.getCheckSubscribes()
+            val now = Instant.now().toEpochMilli()
             subscribes.forEach {
-                while(it.nextPaymentDay <= Instant.now().toEpochMilli()){
+                while(it.nextPaymentDay <= now){
                     dao.insertTransaction(
                         Transaction(
                             amount = -it.amount,
-                            timestamp = System.currentTimeMillis(),
+                            timestamp = it.nextPaymentDay,
                             labelId = subscribeLabelId
                         )
                     )
@@ -34,9 +35,8 @@ class MainViewModel(
                         baseMillis = it.basePaymentDay,
                         cycle = it.cycle,
                         value = it.value)
-
-                    setNextPaymentDay(it)
                 }
+                setNextPaymentDay(it)
             }
         }
     }
@@ -45,11 +45,7 @@ class MainViewModel(
         viewModelScope.launch {
             dao.setNextPaymentDay(
                 id = subscribe.id,
-                nextDay = setPaymentDay(
-                    millis = subscribe.nextPaymentDay,
-                    baseMillis = subscribe.basePaymentDay,
-                    cycle = subscribe.cycle,
-                    value = subscribe.value))
+                nextDay = subscribe.nextPaymentDay)
         }
     }
 }

@@ -3,7 +3,6 @@ package com.example.mywallet.data
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.example.mywallet.setting.Cycle
 
 enum class Cycle(val code:String){
     YEAR("年毎"),

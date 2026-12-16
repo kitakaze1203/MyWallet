@@ -1,6 +1,6 @@
 package com.example.mywallet.module
 
-import com.example.mywallet.setting.Cycle
+import com.example.mywallet.data.Cycle
 import java.time.Instant
 import java.time.ZoneId
 
