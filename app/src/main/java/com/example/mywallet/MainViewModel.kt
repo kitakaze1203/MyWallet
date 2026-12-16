@@ -62,12 +62,4 @@ class MainViewModel(
             }
         }
     }
-
-    fun setNextPaymentDay(subscribe: Subscribe){
-        viewModelScope.launch {
-            dao.setNextPaymentDay(
-                id = subscribe.id,
-                nextDay = subscribe.nextPaymentDay)
-        }
-    }
 }

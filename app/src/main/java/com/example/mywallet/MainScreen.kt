@@ -34,10 +34,11 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mywallet.balance.Balance
 import com.example.mywallet.history.History
 import com.example.mywallet.setting.Setting
-import com.example.mywallet.setting.SettingViewModel
-import com.example.mywallet.setting.SettingViewModelFactory
 import com.example.mywallet.transaction.Transaction
-
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 enum class Destination(
     val route: String,
     val label: String,
@@ -79,6 +80,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val startDestination = Destination.TRANSACTION
     var selectedDestination by remember { mutableIntStateOf(startDestination.ordinal) }
 
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+    val scope = rememberCoroutineScope()
+
     val application = LocalContext.current.applicationContext as MyWalletApplication
     val dao = application.database.transactionDao()
     val factory = MainViewModelFactory(dao)
@@ -93,6 +99,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         containerColor = Color(0xFF171824),
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState
+            )
+        },
         bottomBar = {
             NavigationBar(
                 windowInsets = NavigationBarDefaults.windowInsets,
@@ -128,7 +139,16 @@ fun MainScreen(modifier: Modifier = Modifier) {
         }
 
     ) { contentPadding ->
-        AppNavHost(navController,startDestination,modifier = Modifier.padding(contentPadding))
+        AppNavHost(
+            navController,
+            startDestination,
+            modifier = Modifier.padding(contentPadding),
+            onError = { message ->
+                scope.launch {
+                    snackbarHostState.showSnackbar(message)
+                }
+            }
+        )
     }
 }
 
@@ -136,15 +156,18 @@ fun MainScreen(modifier: Modifier = Modifier) {
 fun AppNavHost(
     navController: NavHostController,
     startDestination: Destination,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onError: (String) -> Unit
 ){
     NavHost(
         navController = navController,
         startDestination = startDestination.route,
         modifier = modifier
     ){
-        composable(Destination.TRANSACTION.route){
-            Transaction()
+        composable(Destination.TRANSACTION.route) {
+            Transaction(
+                onError = onError
+            )
         }
 
         composable(Destination.HISTORY.route) {

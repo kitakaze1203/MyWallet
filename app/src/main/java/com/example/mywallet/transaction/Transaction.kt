@@ -51,8 +51,11 @@ import com.example.mywallet.module.formatAmount
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+
 @Composable
-fun Transaction() {
+fun Transaction(
+    onError: (String) -> Unit
+) {
     val application =
         LocalContext.current.applicationContext as com.example.mywallet.MyWalletApplication
     val dao = application.database.transactionDao()
@@ -62,6 +65,13 @@ fun Transaction() {
     )
     LaunchedEffect(Unit) {
         viewModel.loadDefaultLabel()
+    }
+
+    LaunchedEffect(viewModel.errorMessage) {
+        viewModel.errorMessage?.let { message ->
+            onError(message)
+            viewModel.clearError()
+        }
     }
 
     TransactionContent {
