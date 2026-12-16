@@ -41,14 +41,11 @@ class SettingViewModel(
         }
     }
 
-    fun deleteLabel(label: Label){
-        viewModelScope.launch{
-            dao.deleteTransactionLabel(
-                labelId = label.id
-            )
-            dao.deleteLabel(
-                label = label
-            )
+    fun deleteLabel(label: Label) {
+        if (label.noDelete) return
+
+        viewModelScope.launch {
+            dao.deleteLabelWithTransactions(label)
         }
     }
 
@@ -105,17 +102,4 @@ class SettingViewModel(
             dao.deleteSubscribe(subscribe)
         }
     }
-
-    fun setNextPaymentDay(subscribe: Subscribe){
-        viewModelScope.launch {
-            dao.setNextPaymentDay(
-                id = subscribe.id,
-                nextDay = setPaymentDay(
-                    millis = subscribe.nextPaymentDay,
-                    baseMillis = subscribe.basePaymentDay,
-                    cycle = subscribe.cycle,
-                    value = subscribe.value))
-        }
-    }
-
 }

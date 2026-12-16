@@ -15,28 +15,50 @@ class MainViewModel(
 
 
 
-    fun checkSubscribe(){
+    fun checkSubscribe() {
         viewModelScope.launch {
             val subscribeLabelId = dao.getSubscribeLabelId()
             val subscribes = dao.getCheckSubscribes()
             val now = Instant.now().toEpochMilli()
-            subscribes.forEach {
-                while(it.nextPaymentDay <= now){
-                    dao.insertTransaction(
+
+            subscribes.forEach { subscribe ->
+
+                val transactions = mutableListOf<Transaction>()
+                var nextPaymentDay = subscribe.nextPaymentDay
+                var valid = true
+
+                while (nextPaymentDay <= now) {
+
+                    transactions.add(
                         Transaction(
-                            amount = -it.amount,
-                            timestamp = it.nextPaymentDay,
+                            amount = -subscribe.amount,
+                            timestamp = nextPaymentDay,
                             labelId = subscribeLabelId
                         )
                     )
 
-                    it.nextPaymentDay = setPaymentDay(
-                        millis = it.nextPaymentDay,
-                        baseMillis = it.basePaymentDay,
-                        cycle = it.cycle,
-                        value = it.value)
+                    val newNextPaymentDay = setPaymentDay(
+                        millis = nextPaymentDay,
+                        baseMillis = subscribe.basePaymentDay,
+                        cycle = subscribe.cycle,
+                        value = subscribe.value
+                    )
+
+                    if (newNextPaymentDay <= nextPaymentDay) {
+                        valid = false
+                        break
+                    }
+
+                    nextPaymentDay = newNextPaymentDay
                 }
-                setNextPaymentDay(it)
+
+                if (valid && transactions.isNotEmpty()) {
+                    dao.insertSubscribeTransactions(
+                        transactions = transactions,
+                        subscribeId = subscribe.id,
+                        nextPaymentDay = nextPaymentDay
+                    )
+                }
             }
         }
     }

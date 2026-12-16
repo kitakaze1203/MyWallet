@@ -1001,14 +1001,25 @@ fun NewSubscribe(modifier: Modifier = Modifier, addSubscribe: (Long, String, Lon
 
                 IconButton(
                     modifier = Modifier.size(50.dp),
-                    onClick = { addSubscribe(
-                        subscribeDate,
-                        subscribeName,
-                        subscribeAmount.toLong(),
-                        subscribeCycle,
-                        subscribeValue.toLong())
-                              },
-                    enabled = subscribeName != "" && subscribeAmount != "" && (subscribeValue.toLongOrNull() ?: -1L) > 0L && subscribeDate != 0L,
+                    onClick = {
+                        val amount = subscribeAmount.toLongOrNull()
+                        val value = subscribeValue.toLongOrNull()
+
+                        if (amount != null && value != null) {
+                            addSubscribe(
+                                subscribeDate,
+                                subscribeName,
+                                amount,
+                                subscribeCycle,
+                                value
+                            )
+                        }
+                    },
+                    enabled =
+                        subscribeName.isNotBlank() &&
+                        subscribeAmount.toLongOrNull() != null &&
+                        subscribeValue.toLongOrNull()?.let { it > 0L } == true &&
+                        subscribeDate != 0L,
                     colors = IconButtonColors(
                         containerColor = Color(0xFF355487),
                         contentColor = Color(0xFF65D69A),

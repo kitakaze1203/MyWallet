@@ -174,4 +174,26 @@ interface TransactionDao {
         WHERE id = :id
     """)
     suspend fun setNextPaymentDay(id: Long, nextDay: Long)
+
+    @androidx.room.Transaction
+    suspend fun deleteLabelWithTransactions(label: Label) {
+        deleteTransactionLabel(label.id)
+        deleteLabel(label)
+    }
+
+    @androidx.room.Transaction
+    suspend fun insertSubscribeTransactions(
+        transactions: List<Transaction>,
+        subscribeId: Long,
+        nextPaymentDay: Long
+    ) {
+        transactions.forEach {
+            insertTransaction(it)
+        }
+
+        setNextPaymentDay(
+            id = subscribeId,
+            nextDay = nextPaymentDay
+        )
+    }
 }
