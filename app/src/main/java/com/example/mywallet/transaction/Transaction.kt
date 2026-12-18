@@ -320,7 +320,7 @@ fun Buttons(
             if (text == "00") {
                 if (amount * 100 < 999999) amountChange(amount * 100) else amountChange(999999)
             } else if (text != targetText) {
-                if (amount * 100 < 999999) amountChange(amount * 10 + text.toInt()) else amountChange(
+                if (amount * 10 < 999999) amountChange(amount * 10 + text.toInt()) else amountChange(
                     999999
                 )
             } else {
